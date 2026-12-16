@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surf Session</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #f5efe6;
+            color: #1f2933;
+            font-family: 'Trebuchet MS', 'Lucida Sans', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .navbar {
+            width: 100%;
+            background-color: #fffdf9;
+            border-bottom: 2px solid #0f766e;
+            padding: 15px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            font-weight: bold;
+            font-size: 18px;
+            color: #0f766e;
+            text-decoration: none;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-links a {
+            color: #0f766e;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+            margin-left: 18px;
+        }
+
+        .nav-links a:hover {
+            color: #ea580c;
+            text-decoration: underline;
+        }
+
+        .game-wrapper {
+            width: 100%;
+            max-width: 880px;
+            margin: 26px 16px;
+            background-color: #fffdf9;
+            border: 1px solid #dfd3c3;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 8px 24px rgba(15, 118, 110, 0.09);
+            text-align: center;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .game-header h1 {
+            color: #0f766e;
+            font-size: 25px;
+            letter-spacing: 0.5px;
+        }
+
+        .hud {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-weight: bold;
+            font-size: 15px;
+        }
+
+        .pill {
+            background-color: #f3ece1;
+            border: 1px solid #dfd3c3;
+            border-radius: 8px;
+            padding: 6px 11px;
+            color: #134e4a;
+        }
+
+        .pill.timer {
+            background-color: #0f766e;
+            color: #ffffff;
+            border-color: #0f766e;
+            min-width: 84px;
+        }
+
+        .pill.timer.low {
+            background-color: #dc2626;
+            border-color: #dc2626;
+        }
+
+        .pill.bank {
+            background-color: #fef3c7;
+            border-color: #f59e0b;
+            color: #92400e;
+        }
+
+        .pill.streak {
+            background-color: #ffedd5;
+            border-color: #fb923c;
+            color: #c2410c;
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            border-radius: 10px;
+            border: 2px solid #0f766e;
+            background-color: #38bdf8;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .shop-overlay {
+            position: absolute;
+            inset: 0;
+            background-color: rgba(17, 45, 48, 0.93);
+            color: #ffffff;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 18px;
+            overflow-y: auto;
+        }
+
+        .shop-overlay.open {
+            display: flex;
+        }
+
+        .shop-top {
+            margin-bottom: 14px;
+        }
+
+        .shop-top h2 {
+            font-size: 24px;
+            color: #fde047;
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        .shop-stats {
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 14px;
+            color: #ccfbf1;
+        }
+
+        .shop-stats strong {
+            color: #ffffff;
+        }
+
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            width: 100%;
+            max-width: 720px;
+            margin-bottom: 16px;
+        }
+
+        .shop-card {
+            background-color: rgba(255, 253, 249, 0.1);
+            border: 1px solid rgba(204, 251, 241, 0.25);
+            border-radius: 10px;
+            padding: 14px 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-align: center;
+        }
+
+        .shop-card h3 {
+            font-size: 16px;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+
+        .shop-card .lvl {
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 12px;
+            color: #99f6e4;
+            margin-bottom: 6px;
+        }
+
+        .shop-card .desc {
+            font-size: 13px;
+            color: #e2e8f0;
+            margin-bottom: 12px;
+            min-height: 34px;
+        }
+
+        .buy-btn {
+            width: 100%;
+            padding: 9px 10px;
+            border: none;
+            border-radius: 7px;
+            background-color: #ea580c;
+            color: #ffffff;
+            font-family: 'Trebuchet MS', sans-serif;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .buy-btn:hover:not(:disabled) {
+            background-color: #c2410c;
+        }
+
+        .buy-btn:disabled {
+            background-color: #475569;
+            color: #cbd5e1;
+            cursor: not-allowed;
+        }
+
+        .shop-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .play-again-btn {
+            padding: 11px 28px;
+            border: none;
+            border-radius: 8px;
+            background-color: #14b8a6;
+            color: #042f2e;
+            font-family: 'Trebuchet MS', sans-serif;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .play-again-btn:hover {
+            background-color: #2dd4bf;
+        }
+
+        .reset-btn {
+            background: none;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #cbd5e1;
+            padding: 8px 12px;
+            border-radius: 7px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .reset-btn:hover {
+            color: #ffffff;
+            border-color: #ffffff;
+        }
+
+        .controls-bar {
+            margin-top: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 14px;
+            color: #52606d;
+        }
+
+        .key {
+            display: inline-block;
+            background-color: #f3ece1;
+            border: 1px solid #cbbba5;
+            border-bottom-width: 3px;
+            border-radius: 4px;
+            padding: 2px 7px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-weight: bold;
+            color: #1f2933;
+            font-size: 12px;
+        }
+
+        .mobile-controls {
+            display: none;
+            gap: 12px;
+            margin-top: 14px;
+            justify-content: center;
+        }
+
+        .touch-btn {
+            flex: 1;
+            max-width: 200px;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            background-color: #0f766e;
+            color: #ffffff;
+            cursor: pointer;
+        }
+
+        .touch-btn.trick {
+            background-color: #ea580c;
+        }
+
+        @media (max-width: 640px) {
+            .shop-grid {
+                grid-template-columns: 1fr;
+            }
+            .mobile-controls {
+                display: flex;
+            }
+            .controls-bar {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="game.html" class="brand">Surf Session</a>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="resume.html">Resume</a>
+            <a href="scratch.html">Scratch</a>
+        </div>
+    </nav>
+
+    <div class="game-wrapper">
+        <div class="game-header">
+            <h1>Surf Session</h1>
+            <div class="hud">
+                <div class="pill timer" id="timerPill">15.0s</div>
+                <div class="pill">RUN <span id="scoreEl">0</span></div>
+                <div class="pill streak" id="streakEl">1.0x</div>
+                <div class="pill bank">BANK <span id="bankEl">0</span></div>
+                <div class="pill">BEST <span id="bestEl">0</span></div>
+            </div>
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="gameCanvas" width="820" height="380"></canvas>
+
+            <div class="shop-overlay" id="shopOverlay">
+                <div class="shop-top">
+                    <h2>SURF SHOP</h2>
+                    <div class="shop-stats" id="shopStats">Run: +0 pts | Bank: 0 pts</div>
+                </div>
+
+                <div class="shop-grid">
+                    <div class="shop-card">
+                        <div>
+                            <h3>More Time</h3>
+                            <div class="lvl" id="timeLvlText">Lvl 0 / 5</div>
+                            <div class="desc" id="timeDesc">15s → 18s per run</div>
+                        </div>
+                        <button class="buy-btn" id="buyTimeBtn">Buy (100)</button>
+                    </div>
+
+                    <div class="shop-card">
+                        <div>
+                            <h3>Better Board & Swell</h3>
+                            <div class="lvl" id="boardLvlText">Lvl 0 / 4</div>
+                            <div class="desc" id="boardDesc">Bigger waves & higher jumps</div>
+                        </div>
+                        <button class="buy-btn" id="buyBoardBtn">Buy (120)</button>
+                    </div>
+
+                    <div class="shop-card">
+                        <div>
+                            <h3>Trick Multiplier</h3>
+                            <div class="lvl" id="multLvlText">Lvl 0 / 5</div>
+                            <div class="desc" id="multDesc">1.0x → 1.25x trick score</div>
+                        </div>
+                        <button class="buy-btn" id="buyMultBtn">Buy (150)</button>
+                    </div>
+                </div>
+
+                <div class="shop-actions">
+                    <button class="play-again-btn" id="playAgainBtn">SURF AGAIN (Enter)</button>
+                    <button class="reset-btn" id="resetBtn">Reset Progress</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="mobile-controls">
+            <button class="touch-btn" id="jumpBtn">↑ LAUNCH</button>
+            <button class="touch-btn trick" id="trickBtn">SPACE: TRICK</button>
+        </div>
+
+        <div class="controls-bar">
+            <div>
+                <span class="key">↑</span> Launch  | 
+                <span class="key">SPACE</span> Trick (Mid-Air)  | 
+                <span class="key">←</span> <span class="key">→</span> Carve
+            </div>
+            <div>Upgrade your board for <strong>bigger waves</strong> and see what's way up in the sky!</div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const timerPill = document.getElementById('timerPill');
+        const scoreEl = document.getElementById('scoreEl');
+        const streakEl = document.getElementById('streakEl');
+        const bankEl = document.getElementById('bankEl');
+        const bestEl = document.getElementById('bestEl');
+
+        const shopOverlay = document.getElementById('shopOverlay');
+        const shopStats = document.getElementById('shopStats');
+        const timeLvlText = document.getElementById('timeLvlText');
+        const timeDesc = document.getElementById('timeDesc');
+        const buyTimeBtn = document.getElementById('buyTimeBtn');
+        const boardLvlText = document.getElementById('boardLvlText');
+        const boardDesc = document.getElementById('boardDesc');
+        const buyBoardBtn = document.getElementById('buyBoardBtn');
+        const multLvlText = document.getElementById('multLvlText');
+        const multDesc = document.getElementById('multDesc');
+        const buyMultBtn = document.getElementById('buyMultBtn');
+        const playAgainBtn = document.getElementById('playAgainBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        const W = canvas.width;
+        const H = canvas.height;
+        const BASE_WATER_Y = 300;
+        const GRAVITY = 900;
+
+        // Upgrade configs
+        const TIME_COSTS = [100, 220, 400, 650, 1000];
+        const BOARD_COSTS = [120, 280, 520, 900];
+        const BOARD_INFO = [
+            { name: 'Foamie', swell: 'Small Swell', fill: '#fb923c', stroke: '#7c2d12', stripe: '#fffbeb', flatVy: 380, crestVy: 490 },
+            { name: 'Funboard', swell: 'Chest-High', fill: '#2dd4bf', stroke: '#115e59', stripe: '#ffffff', flatVy: 480, crestVy: 680 },
+            { name: 'Shortboard', swell: 'Overhead', fill: '#facc15', stroke: '#854d0e', stripe: '#0f172a', flatVy: 580, crestVy: 890 },
+            { name: 'Carbon Pro', swell: 'Double OH', fill: '#1e293b', stroke: '#38bdf8', stripe: '#38bdf8', flatVy: 680, crestVy: 1110 },
+            { name: 'Rocket Board', swell: 'Mega Swell', fill: '#ef4444', stroke: '#fde047', stripe: '#fde047', flatVy: 790, crestVy: 1350 }
+        ];
+        const MULT_VALUES = [1.0, 1.25, 1.5, 1.75, 2.0, 2.5];
+        const MULT_COSTS = [150, 320, 600, 950, 1400];
+
+        // Load saved progress
+        let save = {
+            bank: 0,
+            bestScore: 0,
+            timeLvl: 0,
+            boardLvl: 0,
+            multLvl: 0
+        };
+        try {
+            const stored = JSON.parse(localStorage.getItem('surfSessionShopSaveV2'));
+            if (stored && typeof stored.bank === 'number') {
+                save = Object.assign(save, stored);
+            }
+        } catch (e) {}
+
+        function persistSave() {
+            localStorage.setItem('surfSessionShopSaveV2', JSON.stringify(save));
+        }
+
+        function getSessionTime() {
+            return 15 + save.timeLvl * 3;
+        }
+
+        function getShopMultiplier() {
+            return MULT_VALUES[save.multLvl];
+        }
+
+        const TRICKS = [
+            { pts: 15, anim: 'grab' },
+            { pts: 20, anim: 'spin' },
+            { pts: 20, anim: 'shuvit' },
+            { pts: 25, anim: 'flip' }
+        ];
+
+        // Game state
+        let state = 'ready'; // 'ready', 'playing', 'shop'
+        let timeLeft = getSessionTime();
+        let score = 0;
+        let streak = 1.0;
+        let tricksLanded = 0;
+        let cameraY = 0;
+
+        // Rolling wave ramps
+        let waves = [];
+        let waveSpawnTimer = 0.6;
+        let oceanPhase = 0;
+
+        let particles = [];
+        let popups = [];
+
+        // Santa flying high in the upper atmosphere (only visible at max board level)
+        const santa = {
+            x: 260,
+            baseY: -840,
+            speed: 105,
+            bobPhase: 0
+        };
+
+        // Multi-altitude clouds
+        let clouds = [
+            { x: 110, y: 65, w: 74, speed: 14 },
+            { x: 390, y: 42, w: 96, speed: 10 },
+            { x: 670, y: 80, w: 66, speed: 17 },
+            { x: 180, y: -160, w: 110, speed: 12 },
+            { x: 560, y: -260, w: 88, speed: 16 },
+            { x: 260, y: -440, w: 120, speed: 11 },
+            { x: 640, y: -580, w: 95, speed: 15 },
+            { x: 140, y: -740, w: 115, speed: 13 },
+            { x: 510, y: -930, w: 100, speed: 18 }
+        ];
+
+        let highStars = Array.from({ length: 42 }, () => ({
+            x: Math.random() * W,
+            y: Math.random() * 260,
+            r: Math.random() * 1.6 + 0.6
+        }));
+
+        const player = {
+            x: 210,
+            y: BASE_WATER_Y,
+            vy: 0,
+            onWater: true,
+            airTime: 0,
+            trickTimer: 0,
+            trickDuration: 0.25,
+            currentTrick: null,
+            rotation: 0,
+            boardSpin: 0,
+            pendingPoints: 0,
+            jumpTrickCount: 0,
+            wipeoutTimer: 0
+        };
+
+        const keys = { left: false, right: false };
+
+        function makeWave(startX) {
+            const lvl = save.boardLvl;
+            const minH = 30 + lvl * 25;
+            const extraH = 14 + lvl * 7;
+            const width = 105 + lvl * 28 + Math.random() * 35;
+            return {
+                x: startX,
+                width: width,
+                height: minH + Math.random() * extraH,
+                speed: 225 + lvl * 18 + Math.random() * 45
+            };
+        }
+
+        function getWaterY(x) {
+            let y = BASE_WATER_Y + Math.sin(x * 0.018 + oceanPhase) * (5 + save.boardLvl * 1.2);
+            for (const w of waves) {
+                const dist = Math.abs(x - w.x);
+                if (dist < w.width) {
+                    const norm = dist / w.width;
+                    const lift = Math.cos(norm * Math.PI * 0.5);
+                    y -= lift * lift * w.height;
+                }
+            }
+            return y;
+        }
+
+        function getCrestRatio(x) {
+            let bestRatio = 0;
+            for (const w of waves) {
+                const dist = Math.abs(x - w.x);
+                if (dist < w.width * 0.65) {
+                    const norm = dist / (w.width * 0.65);
+                    const ratio = Math.cos(norm * Math.PI * 0.5);
+                    if (ratio > bestRatio) bestRatio = ratio;
+                }
+            }
+            return bestRatio;
+        }
+
+        function addPopup(x, y, text, color = '#ffffff', size = 18) {
+            popups.push({ x, y, text, color, size, life: 0.9, maxLife: 0.9 });
+        }
+
+        function spawnSplash(x, y, count, color = '#ffffff') {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: x + (Math.random() - 0.5) * 24,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 220 - 40,
+                    vy: -Math.random() * 200 - 40,
+                    life: 0.35 + Math.random() * 0.3,
+                    maxLife: 0.65,
+                    size: Math.random() * 4 + 2,
+                    color
+                });
+            }
+        }
+
+        function updateHUD() {
+            scoreEl.textContent = score;
+            streakEl.textContent = `${streak.toFixed(1)}x`;
+            bankEl.textContent = save.bank;
+            bestEl.textContent = save.bestScore;
+            timerPill.textContent = `${Math.max(0, timeLeft).toFixed(1)}s`;
+            if (timeLeft <= 4.0 && state === 'playing') {
+                timerPill.classList.add('low');
+            } else {
+                timerPill.classList.remove('low');
+            }
+        }
+
+        function renderShop() {
+            shopStats.innerHTML = `Run Score: <strong>+${score}</strong>  |  Tricks: <strong>${tricksLanded}</strong>  |  Bank: <strong>${save.bank} pts</strong>`;
+
+            // More Time
+            timeLvlText.textContent = `Lvl ${save.timeLvl} / ${TIME_COSTS.length}`;
+            if (save.timeLvl >= TIME_COSTS.length) {
+                timeDesc.textContent = `MAX (${getSessionTime()}s per run)`;
+                buyTimeBtn.textContent = 'MAXED';
+                buyTimeBtn.disabled = true;
+            } else {
+                const cost = TIME_COSTS[save.timeLvl];
+                timeDesc.textContent = `${getSessionTime()}s → ${getSessionTime() + 3}s per run`;
+                buyTimeBtn.textContent = `Buy (${cost})`;
+                buyTimeBtn.disabled = save.bank < cost;
+            }
+
+            // Better Board & Swell
+            const curBoard = BOARD_INFO[save.boardLvl];
+            boardLvlText.textContent = `Lvl ${save.boardLvl} / ${BOARD_COSTS.length} (${curBoard.name})`;
+            if (save.boardLvl >= BOARD_COSTS.length) {
+                boardDesc.textContent = 'MAX: Mega Swell (~3s airtime!)';
+                buyBoardBtn.textContent = 'MAXED';
+                buyBoardBtn.disabled = true;
+            } else {
+                const cost = BOARD_COSTS[save.boardLvl];
+                const nextBoard = BOARD_INFO[save.boardLvl + 1];
+                boardDesc.textContent = `${nextBoard.name} + ${nextBoard.swell} waves`;
+                buyBoardBtn.textContent = `Buy (${cost})`;
+                buyBoardBtn.disabled = save.bank < cost;
+            }
+
+            // Trick Multiplier
+            multLvlText.textContent = `Lvl ${save.multLvl} / ${MULT_COSTS.length}`;
+            if (save.multLvl >= MULT_COSTS.length) {
+                multDesc.textContent = `MAX (${getShopMultiplier()}x trick score)`;
+                buyMultBtn.textContent = 'MAXED';
+                buyMultBtn.disabled = true;
+            } else {
+                const cost = MULT_COSTS[save.multLvl];
+                multDesc.textContent = `${MULT_VALUES[save.multLvl]}x → ${MULT_VALUES[save.multLvl + 1]}x trick score`;
+                buyMultBtn.textContent = `Buy (${cost})`;
+                buyMultBtn.disabled = save.bank < cost;
+            }
+
+            updateHUD();
+        }
+
+        function openShop() {
+            state = 'shop';
+            save.bank += score;
+            if (score > save.bestScore) save.bestScore = score;
+            persistSave();
+            renderShop();
+            shopOverlay.classList.add('open');
+        }
+
+        function startSession() {
+            shopOverlay.classList.remove('open');
+            state = 'playing';
+            timeLeft = getSessionTime();
+            score = 0;
+            streak = 1.0;
+            tricksLanded = 0;
+            cameraY = 0;
+            waves = [makeWave(540), makeWave(940)];
+            waveSpawnTimer = 1.25;
+            particles = [];
+            popups = [];
+            player.x = 210;
+            player.y = getWaterY(player.x);
+            player.vy = 0;
+            player.onWater = true;
+            player.airTime = 0;
+            player.trickTimer = 0;
+            player.currentTrick = null;
+            player.rotation = 0;
+            player.boardSpin = 0;
+            player.pendingPoints = 0;
+            player.jumpTrickCount = 0;
+            player.wipeoutTimer = 0;
+            updateHUD();
+        }
+
+        buyTimeBtn.addEventListener('click', () => {
+            const cost = TIME_COSTS[save.timeLvl];
+            if (save.timeLvl < TIME_COSTS.length && save.bank >= cost) {
+                save.bank -= cost;
+                save.timeLvl += 1;
+                persistSave();
+                renderShop();
+            }
+        });
+
+        buyBoardBtn.addEventListener('click', () => {
+            const cost = BOARD_COSTS[save.boardLvl];
+            if (save.boardLvl < BOARD_COSTS.length && save.bank >= cost) {
+                save.bank -= cost;
+                save.boardLvl += 1;
+                persistSave();
+                renderShop();
+            }
+        });
+
+        buyMultBtn.addEventListener('click', () => {
+            const cost = MULT_COSTS[save.multLvl];
+            if (save.multLvl < MULT_COSTS.length && save.bank >= cost) {
+                save.bank -= cost;
+                save.multLvl += 1;
+                persistSave();
+                renderShop();
+            }
+        });
+
+        playAgainBtn.addEventListener('click', startSession);
+
+        resetBtn.addEventListener('click', () => {
+            save = { bank: 0, bestScore: 0, timeLvl: 0, boardLvl: 0, multLvl: 0 };
+            persistSave();
+            renderShop();
+        });
+
+        function doLaunch() {
+            if (state === 'ready') {
+                startSession();
+                return;
+            }
+            if (state !== 'playing' || player.wipeoutTimer > 0) return;
+
+            if (player.onWater) {
+                const board = BOARD_INFO[save.boardLvl];
+                const crestRatio = getCrestRatio(player.x);
+                const isBigAir = crestRatio >= 0.45;
+                const launchVy = isBigAir
+                    ? board.flatVy + (board.crestVy - board.flatVy) * Math.min(1, crestRatio * 1.15)
+                    : board.flatVy;
+
+                player.vy = -launchVy;
+                player.onWater = false;
+                player.airTime = 0;
+                player.pendingPoints = isBigAir ? 10 : 0;
+                player.jumpTrickCount = 0;
+                player.rotation = 0;
+                player.boardSpin = 0;
+                spawnSplash(player.x, player.y, isBigAir ? 18 : 9);
+                if (isBigAir) {
+                    addPopup(player.x, player.y - 62, 'BIG AIR!', '#fde047', 18);
+                }
+            }
+        }
+
+        function doTrick() {
+            if (state === 'ready') {
+                startSession();
+                return;
+            }
+            if (state !== 'playing' || player.onWater || player.wipeoutTimer > 0) return;
+            if (player.trickTimer > 0) return;
+
+            const trick = TRICKS[Math.floor(Math.random() * TRICKS.length)];
+            player.currentTrick = trick;
+            player.trickTimer = player.trickDuration;
+            player.jumpTrickCount += 1;
+
+            const chainBonus = (player.jumpTrickCount - 1) * 5;
+            player.pendingPoints += trick.pts + chainBonus;
+
+            spawnSplash(player.x, player.y - 24, 6, '#fef08a');
+            addPopup(
+                player.x,
+                player.y - 66,
+                'Nice!',
+                player.jumpTrickCount >= 2 ? '#fde047' : '#ffffff',
+                20
+            );
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (state === 'shop') {
+                if (e.code === 'Enter') {
+                    e.preventDefault();
+                    startSession();
+                }
+                return;
+            }
+            if (e.code === 'ArrowUp' || e.code === 'KeyW') {
+                e.preventDefault();
+                doLaunch();
+            }
+            if (e.code === 'Space') {
+                e.preventDefault();
+                doTrick();
+            }
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+                e.preventDefault();
+                keys.left = true;
+            }
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+                e.preventDefault();
+                keys.right = true;
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+        });
+
+        canvas.addEventListener('pointerdown', (e) => {
+            if (state === 'shop') return;
+            e.preventDefault();
+            if (state === 'ready' || player.onWater) doLaunch();
+            else doTrick();
+        });
+
+        document.getElementById('jumpBtn').addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            doLaunch();
+        });
+        document.getElementById('trickBtn').addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            doTrick();
+        });
+
+        function update(dt) {
+            oceanPhase += dt * 4.2;
+
+            // Santa cruises across the upper sky
+            santa.x += santa.speed * dt;
+            santa.bobPhase += dt * 3;
+            if (santa.x > W + 140) santa.x = -180;
+
+            for (const c of clouds) {
+                c.x -= c.speed * dt;
+                if (c.x + c.w < -20) {
+                    c.x = W + 30;
+                }
+            }
+
+            if (state !== 'playing') {
+                player.y = getWaterY(player.x);
+                cameraY += (0 - cameraY) * Math.min(1, dt * 6);
+                return;
+            }
+
+            // Countdown timer
+            timeLeft -= dt;
+            if (timeLeft <= 0) {
+                timeLeft = 0;
+                if (!player.onWater && player.trickTimer <= 0.04 && player.pendingPoints > 0) {
+                    const earned = Math.round(player.pendingPoints * getShopMultiplier() * streak);
+                    score += earned;
+                    tricksLanded += player.jumpTrickCount;
+                }
+                openShop();
+                return;
+            }
+
+            // Spawn wave ramps scaled to board level
+            waveSpawnTimer -= dt;
+            if (waveSpawnTimer <= 0) {
+                waves.push(makeWave(W + 180 + save.boardLvl * 25));
+                waveSpawnTimer = 1.25 + save.boardLvl * 0.12 + Math.random() * 0.65;
+            }
+
+            for (let i = waves.length - 1; i >= 0; i--) {
+                waves[i].x -= waves[i].speed * dt;
+                if (waves[i].x + waves[i].width < -60) waves.splice(i, 1);
+            }
+
+            if (player.wipeoutTimer > 0) player.wipeoutTimer -= dt;
+
+            const moveSpeed = player.onWater ? 260 : 185;
+            if (player.wipeoutTimer <= 0) {
+                if (keys.left) player.x -= moveSpeed * dt;
+                if (keys.right) player.x += moveSpeed * dt;
+                player.x = Math.max(70, Math.min(W - 90, player.x));
+            }
+
+            const surfaceY = getWaterY(player.x);
+
+            if (player.onWater) {
+                player.y = surfaceY;
+                player.airTime = 0;
+                player.rotation = 0;
+                player.boardSpin = 0;
+                if (Math.random() < 0.35 && player.wipeoutTimer <= 0) {
+                    particles.push({
+                        x: player.x - 16,
+                        y: surfaceY + 2,
+                        vx: -110,
+                        vy: -Math.random() * 45 - 10,
+                        life: 0.22,
+                        maxLife: 0.22,
+                        size: 2.5,
+                        color: '#ccfbf1'
+                    });
+                }
+            } else {
+                player.airTime += dt;
+                player.vy += GRAVITY * dt;
+                player.y += player.vy * dt;
+
+                if (player.trickTimer > 0) {
+                    player.trickTimer -= dt;
+                    const progress = 1 - Math.max(0, player.trickTimer / player.trickDuration);
+                    if (player.currentTrick.anim === 'spin' || player.currentTrick.anim === 'flip') {
+                        player.rotation = progress * Math.PI * 2;
+                    } else if (player.currentTrick.anim === 'shuvit') {
+                        player.boardSpin = progress * Math.PI * 2;
+                    }
+                    if (player.trickTimer <= 0) {
+                        player.trickTimer = 0;
+                        player.rotation = 0;
+                        player.boardSpin = 0;
+                        player.currentTrick = null;
+                    }
+                }
+
+                if (player.y >= surfaceY) {
+                    player.y = surfaceY;
+                    player.vy = 0;
+                    player.onWater = true;
+
+                    if (player.trickTimer > 0.04) {
+                        player.wipeoutTimer = 0.55;
+                        player.trickTimer = 0;
+                        player.currentTrick = null;
+                        player.rotation = 0;
+                        player.boardSpin = 0;
+                        player.pendingPoints = 0;
+                        player.jumpTrickCount = 0;
+                        streak = 1.0;
+                        spawnSplash(player.x, surfaceY, 24, '#99f6e4');
+                        addPopup(player.x, surfaceY - 55, 'WIPEOUT!', '#ef4444', 22);
+                    } else {
+                        player.trickTimer = 0;
+                        player.currentTrick = null;
+                        player.rotation = 0;
+                        player.boardSpin = 0;
+                        spawnSplash(player.x, surfaceY, 14);
+
+                        if (player.jumpTrickCount > 0) {
+                            const totalMult = getShopMultiplier() * streak;
+                            const earned = Math.round(player.pendingPoints * totalMult);
+                            score += earned;
+                            tricksLanded += player.jumpTrickCount;
+                            addPopup(player.x, surfaceY - 56, `+${earned}`, '#4ade80', 21);
+                            streak = Math.min(3.0, streak + 0.5);
+                        }
+                        player.pendingPoints = 0;
+                        player.jumpTrickCount = 0;
+                    }
+                }
+            }
+
+            // Smooth vertical camera tracks high jumps into the sky
+            const targetCamY = Math.min(0, player.y - 175);
+            cameraY += (targetCamY - cameraY) * Math.min(1, dt * 9);
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 480 * dt;
+                p.life -= dt;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+
+            for (let i = popups.length - 1; i >= 0; i--) {
+                const pop = popups[i];
+                pop.y -= 42 * dt;
+                pop.life -= dt;
+                if (pop.life <= 0) popups.splice(i, 1);
+            }
+
+            updateHUD();
+        }
+
+        function lerpColor(a, b, t) {
+            const ah = parseInt(a.slice(1), 16);
+            const bh = parseInt(b.slice(1), 16);
+            const ar = (ah >> 16) & 255, ag = (ah >> 8) & 255, ab = ah & 255;
+            const br = (bh >> 16) & 255, bg = (bh >> 8) & 255, bb = bh & 255;
+            return `rgb(${Math.round(ar + (br - ar) * t)},${Math.round(ag + (bg - ag) * t)},${Math.round(ab + (bb - ab) * t)})`;
+        }
+
+        function drawSky() {
+            const altT = Math.min(1, Math.max(0, -cameraY / 850));
+            const topCol = lerpColor('#0d9488', '#0f172a', altT);
+            const midCol = lerpColor('#7dd3fc', '#1e3a8a', altT);
+            const botCol = lerpColor('#fed7aa', '#38bdf8', altT);
+
+            const grad = ctx.createLinearGradient(0, 0, 0, H);
+            grad.addColorStop(0, topCol);
+            grad.addColorStop(0.55, midCol);
+            grad.addColorStop(1, botCol);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, W, H);
+
+            if (altT > 0.35) {
+                ctx.fillStyle = `rgba(255, 255, 255, ${(altT - 0.35) * 1.4})`;
+                for (const s of highStars) {
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            const sunY = 72 - cameraY * 0.2;
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath();
+            ctx.arc(690, sunY, 30, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = 'rgba(253, 224, 71, 0.22)';
+            ctx.beginPath();
+            ctx.arc(690, sunY, 44, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawSanta() {
+            const sx = santa.x;
+            const sy = santa.baseY + Math.sin(santa.bobPhase) * 14;
+
+            ctx.save();
+            ctx.translate(sx, sy);
+
+            // Sparkle trail behind sleigh
+            ctx.fillStyle = 'rgba(253, 224, 71, 0.8)';
+            for (let i = 1; i <= 5; i++) {
+                const tx = -22 - i * 14;
+                const ty = 12 + Math.sin(santa.bobPhase + i) * 5;
+                ctx.beginPath();
+                ctx.arc(tx, ty, 3 - i * 0.4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Reins
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(26, 2);
+            ctx.lineTo(108, -2);
+            ctx.stroke();
+
+            // Two Reindeer (back reindeer + lead Rudolph)
+            const reindeerX = [68, 108];
+            for (let idx = 0; idx < reindeerX.length; idx++) {
+                const rx = reindeerX[idx];
+                const gallop = Math.sin(santa.bobPhase * 3 + idx * 1.5) * 4;
+                ctx.save();
+                ctx.translate(rx, gallop);
+
+                // Body
+                ctx.fillStyle = '#92400e';
+                ctx.beginPath();
+                ctx.ellipse(0, 4, 13, 6, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Legs
+                ctx.strokeStyle = '#78350f';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(-7, 8);
+                ctx.lineTo(-11, 16);
+                ctx.moveTo(7, 8);
+                ctx.lineTo(12, 15);
+                ctx.stroke();
+
+                // Neck & Head
+                ctx.fillStyle = '#92400e';
+                ctx.beginPath();
+                ctx.ellipse(12, -3, 6, 4.5, -0.3, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Antlers
+                ctx.strokeStyle = '#fde68a';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(10, -7);
+                ctx.lineTo(7, -14);
+                ctx.moveTo(9, -11);
+                ctx.lineTo(13, -13);
+                ctx.stroke();
+
+                // Rudolph's glowing red nose on lead reindeer
+                if (idx === 1) {
+                    ctx.fillStyle = 'rgba(239, 68, 68, 0.4)';
+                    ctx.beginPath();
+                    ctx.arc(19, -3, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#ef4444';
+                    ctx.beginPath();
+                    ctx.arc(18, -3, 2.8, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+
+            // Gold sleigh runner
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(-26, 18);
+            ctx.lineTo(24, 18);
+            ctx.quadraticCurveTo(36, 18, 34, 8);
+            ctx.stroke();
+
+            // Toy sack
+            ctx.fillStyle = '#a16207';
+            ctx.beginPath();
+            ctx.arc(-14, 0, 11, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Red sleigh body
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath();
+            ctx.moveTo(-24, 0);
+            ctx.lineTo(-22, 14);
+            ctx.lineTo(22, 14);
+            ctx.quadraticCurveTo(30, 12, 28, -2);
+            ctx.lineTo(16, 2);
+            ctx.lineTo(-8, 2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Santa body
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath();
+            ctx.roundRect(-2, -14, 14, 16, 5);
+            ctx.fill();
+
+            // Santa head & white beard
+            ctx.fillStyle = '#fdba74';
+            ctx.beginPath();
+            ctx.arc(6, -18, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(8, -14, 5, 0, Math.PI);
+            ctx.fill();
+
+            // Santa hat + pom-pom
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath();
+            ctx.moveTo(0, -21);
+            ctx.lineTo(12, -21);
+            ctx.lineTo(2, -31);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, -22, 12, 3);
+            ctx.beginPath();
+            ctx.arc(1, -31, 2.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            // "HO HO HO!" callout when surfer flies up near Santa
+            if (player.y < -620) {
+                ctx.font = 'bold 16px "Trebuchet MS", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.lineWidth = 4;
+                ctx.strokeText('HO HO HO!', 18, -42);
+                ctx.fillStyle = '#fde047';
+                ctx.fillText('HO HO HO!', 18, -42);
+            }
+
+            ctx.restore();
+        }
+
+        function drawWorld() {
+            ctx.save();
+            ctx.translate(0, -cameraY);
+
+            // Clouds across all altitudes
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+            for (const c of clouds) {
+                ctx.beginPath();
+                ctx.roundRect(c.x, c.y, c.w, 18, 9);
+                ctx.roundRect(c.x + 14, c.y - 10, c.w * 0.55, 16, 8);
+                ctx.fill();
+            }
+
+            // Santa way up in the high sky
+            drawSanta();
+
+            // Back swell
+            ctx.fillStyle = '#0f766e';
+            ctx.beginPath();
+            ctx.moveTo(0, H + 200);
+            for (let x = 0; x <= W; x += 12) {
+                const y = BASE_WATER_Y - 8 + Math.sin(x * 0.015 + oceanPhase * 0.7) * 5;
+                ctx.lineTo(x, y);
+            }
+            ctx.lineTo(W, H + 200);
+            ctx.closePath();
+            ctx.fill();
+
+            // Main interactive ocean
+            const waterGrad = ctx.createLinearGradient(0, BASE_WATER_Y - 150, 0, H + 120);
+            waterGrad.addColorStop(0, '#14b8a6');
+            waterGrad.addColorStop(0.5, '#0f766e');
+            waterGrad.addColorStop(1, '#115e59');
+            ctx.fillStyle = waterGrad;
+
+            ctx.beginPath();
+            ctx.moveTo(0, H + 200);
+            for (let x = 0; x <= W; x += 8) {
+                ctx.lineTo(x, getWaterY(x));
+            }
+            ctx.lineTo(W, H + 200);
+            ctx.closePath();
+            ctx.fill();
+
+            // Whitewater crest line
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            for (let x = 0; x <= W; x += 8) {
+                const y = getWaterY(x);
+                if (x === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            // Crest spray dots
+            for (const w of waves) {
+                if (w.x > 40 && w.x < W - 40) {
+                    const crestY = getWaterY(w.x);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+                    ctx.beginPath();
+                    ctx.arc(w.x, crestY + 12, 4, 0, Math.PI * 2);
+                    ctx.arc(w.x + 12, crestY + 15, 3, 0, Math.PI * 2);
+                    ctx.arc(w.x - 12, crestY + 16, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            drawSurfer();
+
+            // Particles
+            for (const p of particles) {
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+
+            // Floating popups
+            for (const pop of popups) {
+                ctx.globalAlpha = Math.max(0, pop.life / pop.maxLife);
+                ctx.font = `bold ${pop.size}px "Trebuchet MS", sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.strokeStyle = 'rgba(17, 24, 39, 0.85)';
+                ctx.lineWidth = 4;
+                ctx.strokeText(pop.text, pop.x, pop.y);
+                ctx.fillStyle = pop.color;
+                ctx.fillText(pop.text, pop.x, pop.y);
+            }
+            ctx.globalAlpha = 1;
+
+            ctx.restore();
+        }
+
+        function drawSurfer() {
+            const board = BOARD_INFO[save.boardLvl];
+            ctx.save();
+            ctx.translate(player.x, player.y - 20);
+
+            if (player.onWater) {
+                const dy = getWaterY(player.x + 12) - getWaterY(player.x - 12);
+                ctx.rotate(Math.atan2(dy, 24));
+            } else if (player.trickTimer > 0) {
+                ctx.rotate(player.rotation);
+            } else {
+                const airTilt = Math.max(-0.4, Math.min(0.4, player.vy * 0.00045));
+                ctx.rotate(airTilt);
+            }
+
+            if (player.wipeoutTimer > 0) {
+                ctx.rotate(0.75);
+                ctx.globalAlpha = 0.85;
+            }
+
+            const isGrab = player.currentTrick && player.currentTrick.anim === 'grab';
+
+            // Surfboard
+            ctx.save();
+            ctx.translate(0, 16);
+            if (player.boardSpin > 0) {
+                ctx.scale(Math.cos(player.boardSpin), 1);
+            }
+            ctx.fillStyle = board.fill;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 29, 6, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = board.stroke;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.fillStyle = board.stripe;
+            ctx.fillRect(-18, -1, 36, 2);
+            ctx.restore();
+
+            // Legs
+            ctx.strokeStyle = '#1f2937';
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-4, -2);
+            ctx.lineTo(-10, 14);
+            ctx.moveTo(4, -2);
+            ctx.lineTo(10, 14);
+            ctx.stroke();
+
+            // Torso
+            ctx.fillStyle = '#1f2937';
+            ctx.beginPath();
+            ctx.roundRect(-7, -21, 14, 21, 4);
+            ctx.fill();
+
+            // Arms
+            ctx.strokeStyle = '#1f2937';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            if (isGrab) {
+                ctx.moveTo(-5, -16);
+                ctx.lineTo(-16, 12);
+                ctx.moveTo(5, -16);
+                ctx.lineTo(18, -26);
+            } else {
+                ctx.moveTo(-6, -17);
+                ctx.lineTo(-20, -10);
+                ctx.moveTo(6, -17);
+                ctx.lineTo(20, -24);
+            }
+            ctx.stroke();
+
+            // Head & Hair
+            ctx.fillStyle = '#fdba74';
+            ctx.beginPath();
+            ctx.arc(0, -28, 7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#78350f';
+            ctx.beginPath();
+            ctx.arc(0, -31, 6.5, Math.PI, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawScreenHUD() {
+            if (state === 'playing' && !player.onWater) {
+                const totalMult = (getShopMultiplier() * streak).toFixed(2).replace(/\.?0+$/, '');
+                ctx.fillStyle = 'rgba(19, 78, 74, 0.85)';
+                ctx.beginPath();
+                ctx.roundRect(W / 2 - 145, 14, 290, 34, 8);
+                ctx.fill();
+                ctx.fillStyle = '#fde047';
+                ctx.font = 'bold 15px Consolas, Monaco, monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`AIR ${player.airTime.toFixed(1)}s  |  +${player.pendingPoints} x${totalMult}`, W / 2, 36);
+            }
+
+            if (state === 'ready') {
+                ctx.fillStyle = 'rgba(15, 118, 110, 0.9)';
+                ctx.beginPath();
+                ctx.roundRect(W / 2 - 210, 96, 420, 128, 12);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 26px "Trebuchet MS", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${getSessionTime()}-SECOND SURF SESSION`, W / 2, 136);
+
+                ctx.fillStyle = '#ccfbf1';
+                ctx.font = '15px "Trebuchet MS", sans-serif';
+                ctx.fillText('UP ARROW to launch, SPACE in mid-air for tricks', W / 2, 168);
+
+                ctx.fillStyle = '#fde047';
+                ctx.font = 'bold 17px "Trebuchet MS", sans-serif';
+                ctx.fillText('Press UP ARROW or SPACE to Start!', W / 2, 202);
+            }
+        }
+
+        updateHUD();
+
+        let lastTime = performance.now();
+        function loop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            update(dt);
+            drawSky();
+            drawWorld();
+            drawScreenHUD();
+
+            requestAnimationFrame(loop);
+        }
+
+        requestAnimationFrame(loop);
+    </script>
+</body>
+</html>
